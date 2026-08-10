@@ -1,9 +1,11 @@
-.PHONY: build-cli build-app install test clean
+.PHONY: build-cli build-universal build-app install test clean
 
-build-cli:
-	swift build -c release
+build-cli: build-universal
 
-build-app: build-cli
+build-universal:
+	./scripts/build-universal.sh
+
+build-app:
 	./scripts/build-app.sh
 
 install:
@@ -14,4 +16,4 @@ test:
 
 clean:
 	swift package clean
-	rm -rf .build/Herald.app
+	rm -rf .build/Herald.app .build/universal

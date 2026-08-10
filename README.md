@@ -68,6 +68,7 @@ brew uninstall herald
 ### Requirements
 
 - macOS 13.0+ (Ventura)
+- Apple Silicon or Intel Mac (published app bundles are universal)
 - Swift 6.0+ (for building from source; Homebrew handles this)
 
 ### Why a .app bundle?

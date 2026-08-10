@@ -19,34 +19,39 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Build release binary
-        run: swift build -c release
+      - name: Build universal app bundle
+        run: ./scripts/build-app.sh
 
       - name: Verify version
         run: |
-          SOURCE_VERSION=$(.build/release/Herald --version)
+          SOURCE_VERSION=$(.build/Herald.app/Contents/MacOS/herald --version)
           TAG_VERSION=${GITHUB_REF_NAME#v}
           if [ "$SOURCE_VERSION" != "$TAG_VERSION" ]; then
             echo "Version mismatch: Version.swift=$SOURCE_VERSION, tag=$TAG_VERSION"
             exit 1
           fi
 
-      - name: Build app bundle
-        run: ./scripts/build-app.sh
+      - name: Verify universal CLI
+        run: |
+          BINARY=.build/Herald.app/Contents/MacOS/herald
+          lipo "$BINARY" -verify_arch arm64 x86_64
+          codesign --verify --strict "$BINARY"
 
       - name: Test
         run: swift test
 
       - name: Create tarball
         run: |
-          tar -czvf herald-${{ github.ref_name }}.tar.gz -C .build Herald.app -C ${{ github.workspace }} README.md LICENSE
+          ARCHIVE="herald-${{ github.ref_name }}.tar.gz"
+          tar -czvf "$ARCHIVE" -C .build Herald.app -C "${{ github.workspace }}" README.md LICENSE
 
       - name: Checksum
         id: checksum
         run: |
-          SHA=$(shasum -a 256 herald-${{ github.ref_name }}.tar.gz | awk '{print $1}')
-          echo "sha256=$SHA" >> $GITHUB_OUTPUT
-          echo "$SHA  herald-${{ github.ref_name }}.tar.gz" > herald-${{ github.ref_name }}.tar.gz.sha256
+          ARCHIVE="herald-${{ github.ref_name }}.tar.gz"
+          SHA=$(shasum -a 256 "$ARCHIVE" | awk '{print $1}')
+          echo "sha256=$SHA" >> "$GITHUB_OUTPUT"
+          echo "$SHA  $ARCHIVE" > "$ARCHIVE.sha256"
 
       - name: Install git-cliff
         uses: taiki-e/install-action@v2

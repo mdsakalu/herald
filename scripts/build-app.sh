@@ -8,9 +8,9 @@ APP_DIR="${BUILD_DIR}/Herald.app"
 ASSET_CATALOG_DIR="${PROJECT_DIR}/resources/Assets.xcassets"
 STATIC_ICON_FILE="${PROJECT_DIR}/resources/AppIcon.icns"
 
-echo "Building Herald CLI..."
+echo "Building universal Herald CLI..."
 cd "$PROJECT_DIR"
-swift build -c release
+"$SCRIPT_DIR/build-universal.sh"
 
 echo "Creating app bundle..."
 rm -rf "$APP_DIR"
@@ -18,7 +18,7 @@ mkdir -p "$APP_DIR/Contents/MacOS"
 mkdir -p "$APP_DIR/Contents/Resources"
 
 # Copy binary
-cp "${BUILD_DIR}/release/Herald" "$APP_DIR/Contents/MacOS/herald"
+cp "${BUILD_DIR}/universal/Herald" "$APP_DIR/Contents/MacOS/herald"
 
 # Stamp version from binary into Info.plist
 VERSION=$("$APP_DIR/Contents/MacOS/herald" --version 2>&1 || true)

@@ -34,8 +34,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Build app bundle
+      - name: Build universal app bundle
         run: ./scripts/build-app.sh
 
-      - name: Verify CLI
-        run: .build/Herald.app/Contents/MacOS/herald --version
+      - name: Verify universal CLI
+        run: |
+          BINARY=.build/Herald.app/Contents/MacOS/herald
+          lipo "$BINARY" -verify_arch arm64 x86_64
+          codesign --verify --strict "$BINARY"
+          "$BINARY" --version
