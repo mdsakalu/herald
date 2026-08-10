@@ -208,7 +208,16 @@ herald remove --all
 
 **`herald remove --id ID | --all`** — remove notifications
 
-**`herald request-permission [--json]`** — explicitly trigger the macOS permission prompt
+**`herald request-permission [--json]`** — explicitly trigger the macOS permission prompt. It exits 0 when permission is granted and 2 when permission is denied or the authorization request fails.
+
+With `--json`, the command reports stable status names for automation:
+
+```json
+{
+  "previous_status": "notDetermined",
+  "status": "granted"
+}
+```
 
 ### Output Format
 

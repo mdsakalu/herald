@@ -99,7 +99,7 @@ When using `--json`, herald outputs:
 ## Notification Management
 
 ```bash
-herald request-permission       # Trigger macOS permission prompt
+herald request-permission --json # Prompt; exits 2 if denied or unavailable
 herald list --json              # List all notifications
 herald remove --id <id>         # Remove by ID
 herald remove --all             # Remove all
