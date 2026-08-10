@@ -23,6 +23,13 @@ struct CLIParsingTests {
         #expect(command is ListNotifications)
     }
 
+    @Test("Request permission subcommand parses JSON flag")
+    func requestPermission() throws {
+        let command = try Herald.parseAsRoot(["request-permission", "--json"])
+        let request = try #require(command as? RequestPermission)
+        #expect(request.json == true)
+    }
+
     @Test("Remove subcommand with --all")
     func removeAll() throws {
         let command = try Herald.parseAsRoot(["remove", "--all"])
