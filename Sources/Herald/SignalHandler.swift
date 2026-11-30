@@ -31,6 +31,7 @@ final class SignalHandler: @unchecked Sendable {
             self.manager.removeNotifications(ids: [self.notificationID])
 
             let response = NotificationResponse(
+                id: self.notificationID,
                 activationType: .closed,
                 activationValue: nil,
                 activationValueIndex: nil,

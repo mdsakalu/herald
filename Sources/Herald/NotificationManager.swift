@@ -65,6 +65,7 @@ final class NotificationManager: @unchecked Sendable {
         let resumeOnce = ResumeOnce()
         let response: NotificationResponse = await withCheckedContinuation { continuation in
             self.runtime.beginInteractiveSession(
+                id: config.id,
                 resumeOnce: resumeOnce,
                 continuation: continuation,
                 actionLabels: config.actions,
@@ -77,6 +78,7 @@ final class NotificationManager: @unchecked Sendable {
             center.add(request) { error in
                 if let error {
                     self.runtime.finishInteractiveSession(with: NotificationResponse(
+                        id: config.id,
                         activationType: .closed,
                         activationValue: nil,
                         activationValueIndex: nil,
@@ -92,6 +94,7 @@ final class NotificationManager: @unchecked Sendable {
                     self.center.removeDeliveredNotifications(withIdentifiers: [config.id])
                     self.center.removePendingNotificationRequests(withIdentifiers: [config.id])
                     self.runtime.finishInteractiveSession(with: NotificationResponse(
+                        id: config.id,
                         activationType: .timeout,
                         activationValue: nil,
                         activationValueIndex: nil,

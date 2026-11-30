@@ -10,6 +10,7 @@ enum ActivationType: String, Sendable, Codable {
 }
 
 struct NotificationResponse: Sendable, Codable {
+    let id: String
     let activationType: ActivationType
     let activationValue: String?
     let activationValueIndex: Int?

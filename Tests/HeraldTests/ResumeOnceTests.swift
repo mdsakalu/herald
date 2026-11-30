@@ -7,6 +7,7 @@ import Testing
 struct ResumeOnceTests {
     private func makeResponse(_ type: ActivationType) -> NotificationResponse {
         NotificationResponse(
+            id: "test-id",
             activationType: type,
             activationValue: nil,
             activationValueIndex: nil,

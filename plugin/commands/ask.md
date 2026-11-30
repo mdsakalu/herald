@@ -42,6 +42,7 @@ If clicking the notification body should open a page or file, append:
 
 ```json
 {
+  "id": "3F2A9C1E-7B44-4D0A-9E55-2C1B8D6A0F11",
   "activationType": "actionClicked",
   "activationValue": "Yes",
   "activationValueIndex": 0,
@@ -51,6 +52,7 @@ If clicking the notification body should open a page or file, append:
 }
 ```
 
+- `id`: The notification's identifier (`--id`, or the generated one)
 - `activationType`: "actionClicked" | "defaultActionClicked" | "replied" | "dismissed" | "timeout" | "closed"
 - `activationValue`: The button label clicked (or "__reply__" for text input)
 - `userText`: Text the user typed (only for text input responses)

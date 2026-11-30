@@ -233,6 +233,7 @@ JSON (`--json`):
 
 ```json
 {
+  "id": "3F2A9C1E-7B44-4D0A-9E55-2C1B8D6A0F11",
   "activationType": "actionClicked",
   "activationValue": "Yes",
   "activationValueIndex": 0,
@@ -250,6 +251,8 @@ JSON (`--json`):
 | `dismissed`            | User dismissed the notification    |
 | `timeout`              | Auto-dismissed after timeout       |
 | `closed`               | Process received SIGINT/SIGTERM    |
+
+`id` is the notification's identifier (`--id`, or the generated UUID). A waiting herald only reports responses to its own notification; clicks on other Herald notifications do not end the wait.
 
 ## AI Agent Integration
 
