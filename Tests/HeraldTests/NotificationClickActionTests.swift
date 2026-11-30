@@ -102,6 +102,7 @@ struct NotificationRuntimeTests {
     @Test("default action click is distinct from dismiss")
     func defaultActionClickIsDistinct() {
         let response = NotificationRuntime.makeResult(
+            id: "test-id",
             actionIdentifier: UNNotificationDefaultActionIdentifier,
             actionLabels: [],
             deliveredAt: sampleDate,
@@ -117,6 +118,7 @@ struct NotificationRuntimeTests {
     @Test("dismiss action stays dismissed")
     func dismissStaysDismissed() {
         let response = NotificationRuntime.makeResult(
+            id: "test-id",
             actionIdentifier: UNNotificationDismissActionIdentifier,
             actionLabels: [],
             deliveredAt: sampleDate,
@@ -125,5 +127,36 @@ struct NotificationRuntimeTests {
         )
 
         #expect(response.activationType == .dismissed)
+    }
+
+    @Test("result carries the id of the notification that was answered")
+    func resultCarriesID() {
+        let response = NotificationRuntime.makeResult(
+            id: "deploy-prompt",
+            actionIdentifier: "Yes",
+            actionLabels: ["Yes", "No"],
+            deliveredAt: sampleDate,
+            userText: nil,
+            activationAt: sampleDate.addingTimeInterval(1)
+        )
+
+        #expect(response.id == "deploy-prompt")
+        #expect(response.activationType == .actionClicked)
+        #expect(response.activationValueIndex == 0)
+    }
+
+    @Test("response to the session's own notification finishes the session")
+    func ownResponseFinishesSession() {
+        #expect(NotificationRuntime.isResponse(requestID: "deploy-prompt", forSession: "deploy-prompt") == true)
+    }
+
+    @Test("response to another notification does not finish the session")
+    func otherResponseDoesNotFinishSession() {
+        #expect(NotificationRuntime.isResponse(requestID: "older-notification", forSession: "deploy-prompt") == false)
+    }
+
+    @Test("response with no interactive session never finishes a session")
+    func responseWithoutSession() {
+        #expect(NotificationRuntime.isResponse(requestID: "deploy-prompt", forSession: nil) == false)
     }
 }

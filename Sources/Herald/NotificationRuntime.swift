@@ -44,6 +44,7 @@ final class NotificationRuntime: @unchecked Sendable {
     static let shared = NotificationRuntime()
 
     private struct InteractiveSession {
+        let id: String
         let resumeOnce: ResumeOnce
         let continuation: CheckedContinuation<NotificationResponse, Never>
         let actionLabels: [String]
@@ -74,6 +75,7 @@ final class NotificationRuntime: @unchecked Sendable {
     }
 
     func beginInteractiveSession(
+        id: String,
         resumeOnce: ResumeOnce,
         continuation: CheckedContinuation<NotificationResponse, Never>,
         actionLabels: [String],
@@ -81,6 +83,7 @@ final class NotificationRuntime: @unchecked Sendable {
     ) {
         lock.lock()
         interactiveSession = InteractiveSession(
+            id: id,
             resumeOnce: resumeOnce,
             continuation: continuation,
             actionLabels: actionLabels,
@@ -120,7 +123,9 @@ final class NotificationRuntime: @unchecked Sendable {
 
     func handle(response: UNNotificationResponse) {
         let session = currentInteractiveSession()
+        let requestID = response.notification.request.identifier
         let result = Self.makeResult(
+            id: requestID,
             actionIdentifier: response.actionIdentifier,
             actionLabels: session?.actionLabels ?? [],
             deliveredAt: session?.deliveredAt,
@@ -132,7 +137,9 @@ final class NotificationRuntime: @unchecked Sendable {
             handle(clickAction)
         }
 
-        if session != nil {
+        // The system delivers responses for every Herald notification to this process,
+        // so only a response to the session's own notification may finish the session.
+        if Self.isResponse(requestID: requestID, forSession: session?.id) {
             finishInteractiveSession(with: result)
         } else {
             signalLaunchResponse()
@@ -146,7 +153,12 @@ final class NotificationRuntime: @unchecked Sendable {
         return session
     }
 
+    static func isResponse(requestID: String, forSession sessionID: String?) -> Bool {
+        requestID == sessionID
+    }
+
     static func makeResult(
+        id: String,
         actionIdentifier: String,
         actionLabels: [String],
         deliveredAt: Date?,
@@ -156,6 +168,7 @@ final class NotificationRuntime: @unchecked Sendable {
         switch actionIdentifier {
         case UNNotificationDismissActionIdentifier:
             return NotificationResponse(
+                id: id,
                 activationType: .dismissed,
                 activationValue: nil,
                 activationValueIndex: nil,
@@ -166,6 +179,7 @@ final class NotificationRuntime: @unchecked Sendable {
 
         case UNNotificationDefaultActionIdentifier:
             return NotificationResponse(
+                id: id,
                 activationType: .defaultActionClicked,
                 activationValue: nil,
                 activationValueIndex: nil,
@@ -177,6 +191,7 @@ final class NotificationRuntime: @unchecked Sendable {
         default:
             if let userText {
                 return NotificationResponse(
+                    id: id,
                     activationType: .replied,
                     activationValue: actionIdentifier,
                     activationValueIndex: actionLabels.firstIndex(of: actionIdentifier),
@@ -187,6 +202,7 @@ final class NotificationRuntime: @unchecked Sendable {
             }
 
             return NotificationResponse(
+                id: id,
                 activationType: .actionClicked,
                 activationValue: actionIdentifier,
                 activationValueIndex: actionLabels.firstIndex(of: actionIdentifier),

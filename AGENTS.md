@@ -76,6 +76,7 @@ When using `--json`, herald outputs:
 
 ```json
 {
+  "id": "3F2A9C1E-7B44-4D0A-9E55-2C1B8D6A0F11",
   "activationType": "actionClicked",
   "activationValue": "Yes",
   "activationValueIndex": 0,
@@ -95,6 +96,8 @@ When using `--json`, herald outputs:
 | `dismissed` | User dismissed the notification |
 | `timeout` | Auto-dismissed after timeout |
 | `closed` | Process received SIGINT/SIGTERM |
+
+`id` is the notification's identifier (`--id`, or the generated UUID). A waiting herald only reports responses to its own notification.
 
 ## Notification Management
 

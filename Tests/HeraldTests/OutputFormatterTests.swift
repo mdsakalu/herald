@@ -10,6 +10,7 @@ struct OutputFormatterTests {
     @Test("JSON output includes all fields for action click")
     func jsonActionClicked() throws {
         let response = NotificationResponse(
+            id: "test-id",
             activationType: .actionClicked,
             activationValue: "Yes",
             activationValueIndex: 0,
@@ -28,9 +29,29 @@ struct OutputFormatterTests {
         #expect(parsed["userText"] == nil || parsed["userText"] is NSNull)
     }
 
+    @Test("JSON output includes the notification id")
+    func jsonIncludesID() throws {
+        let response = NotificationResponse(
+            id: "deploy-prompt",
+            activationType: .dismissed,
+            activationValue: nil,
+            activationValueIndex: nil,
+            deliveredAt: sampleDate,
+            activationAt: sampleDate.addingTimeInterval(3),
+            userText: nil
+        )
+        let output = OutputFormatter.format(response: response, asJSON: true)
+        let data = try #require(output.data(using: .utf8))
+        let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        let parsed = try #require(json)
+
+        #expect(parsed["id"] as? String == "deploy-prompt")
+    }
+
     @Test("JSON output includes userText for reply")
     func jsonReply() throws {
         let response = NotificationResponse(
+            id: "test-id",
             activationType: .replied,
             activationValue: "__reply__",
             activationValueIndex: nil,
@@ -50,6 +71,7 @@ struct OutputFormatterTests {
     @Test("JSON output for timeout has no activation value")
     func jsonTimeout() throws {
         let response = NotificationResponse(
+            id: "test-id",
             activationType: .timeout,
             activationValue: nil,
             activationValueIndex: nil,
@@ -69,6 +91,7 @@ struct OutputFormatterTests {
     @Test("JSON output for closed (signal)")
     func jsonClosed() throws {
         let response = NotificationResponse(
+            id: "test-id",
             activationType: .closed,
             activationValue: nil,
             activationValueIndex: nil,
@@ -88,6 +111,7 @@ struct OutputFormatterTests {
     @Test("JSON output for default action click has no activation value")
     func jsonDefaultActionClicked() throws {
         let response = NotificationResponse(
+            id: "test-id",
             activationType: .defaultActionClicked,
             activationValue: nil,
             activationValueIndex: nil,
@@ -107,6 +131,7 @@ struct OutputFormatterTests {
     @Test("Plain text output for action click")
     func plainActionClicked() {
         let response = NotificationResponse(
+            id: "test-id",
             activationType: .actionClicked,
             activationValue: "Yes",
             activationValueIndex: 0,
@@ -121,6 +146,7 @@ struct OutputFormatterTests {
     @Test("Plain text output for reply includes text")
     func plainReply() {
         let response = NotificationResponse(
+            id: "test-id",
             activationType: .replied,
             activationValue: "__reply__",
             activationValueIndex: nil,
@@ -135,6 +161,7 @@ struct OutputFormatterTests {
     @Test("Plain text output for timeout")
     func plainTimeout() {
         let response = NotificationResponse(
+            id: "test-id",
             activationType: .timeout,
             activationValue: nil,
             activationValueIndex: nil,
@@ -149,6 +176,7 @@ struct OutputFormatterTests {
     @Test("Plain text output for dismissed")
     func plainDismissed() {
         let response = NotificationResponse(
+            id: "test-id",
             activationType: .dismissed,
             activationValue: nil,
             activationValueIndex: nil,
@@ -163,6 +191,7 @@ struct OutputFormatterTests {
     @Test("Plain text output for default action click")
     func plainDefaultActionClicked() {
         let response = NotificationResponse(
+            id: "test-id",
             activationType: .defaultActionClicked,
             activationValue: nil,
             activationValueIndex: nil,
